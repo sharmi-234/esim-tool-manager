@@ -1,0 +1,1 @@
+pytest>=7.0   # only for running tests; the tool itself uses only the standard library

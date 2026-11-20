@@ -1,0 +1,54 @@
+# eSim Automated Tool Manager
+
+A Python CLI that installs, version-checks and updates the external tools eSim depends on
+(Ngspice, KiCad, GHDL, Verilator) using the system's native package manager.
+Uses **only the Python standard library**.
+
+**Requirements covered:** (1) Tool Installation + version control, (2) Update system,
+(5) CLI with tool/version listing and an action log. A basic dependency check (`doctor`) is included.
+
+## Requirements
+- Python 3.8+
+- Linux (apt / dnf / pacman), macOS (Homebrew) or Windows (Chocolatey)
+- `pip install pytest` only if you want to run the tests
+
+## Run
+```bash
+git clone <your-repo-url> && cd esim-tool-manager
+
+python3 -m esim_tool_manager list                 # installed tools, versions, status
+python3 -m esim_tool_manager doctor               # environment / dependency check
+python3 -m esim_tool_manager check                # which tools have updates
+python3 -m esim_tool_manager --dry-run install all   # preview, changes nothing
+python3 -m esim_tool_manager install ngspice      # real install (asks sudo on Linux)
+python3 -m esim_tool_manager install ghdl --tool-version 3.0.0+dfsg-3   # pin a version (apt/dnf/choco)
+python3 -m esim_tool_manager update all           # upgrade installed tools
+python3 -m esim_tool_manager log -n 30            # recent actions
+```
+On Windows run the terminal as Administrator; Chocolatey must be installed.
+
+## Test
+```bash
+python3 -m pytest -q
+```
+Safe manual test: `--dry-run install all` then `log`.
+
+## Adding a new tool
+Add an entry in `esim_tool_manager/tools.json` (command, version regex, minimum version,
+package name per package manager). No code change needed. Prefix `cask:` for Homebrew casks.
+
+## Log file
+`~/.esim_tool_manager/actions.log`
+
+## Limitations (prototype)
+- Update checks implemented for apt, dnf, pacman, brew (not choco yet).
+- Version pinning not possible with brew/pacman (falls back to latest, with a warning).
+- Configuration handling (Req 3) is designed in docs/DESIGN.md but not implemented.
+
+## Download + verify official eSim installer (uses data from esim.fossee.in/downloads)
+```bash
+python3 -m esim_tool_manager --dry-run get-esim          # preview
+python3 -m esim_tool_manager get-esim --release 2.6 --dest ~/Downloads
+python3 -m esim_tool_manager verify ~/Downloads/eSim-2.6.zip
+```
+SHA256 checksums come from `esim_tool_manager/esim_releases.json` (copied from the official downloads page).

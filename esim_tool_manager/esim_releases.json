@@ -1,0 +1,17 @@
+{
+  "source": "https://esim.fossee.in/downloads",
+  "releases": {
+    "2.6": {
+      "linux": {"url": "https://static.fossee.in/esim/installation-files/eSim-2.6.zip",
+                "sha256": "79ac33c315b142308c078f00a4d4383335cadbdaef1d2841231acba3504e5b8c"},
+      "windows": {"url": "https://static.fossee.in/esim/installation-files/eSim-2.6-installer.exe",
+                  "sha256": "a60694a6b2a21b39d961478d57bc9c416fbf2f36dfd8e30f09b3838ab43e5e91"}
+    },
+    "2.5": {
+      "linux": {"url": "https://static.fossee.in/esim/installation-files/eSim-2.5.zip",
+                "sha256": "b9860ae26f026930bae589520761f4a57b85d593a2e2cd1ac83d5e5db2f281ed"},
+      "windows": {"url": "https://static.fossee.in/esim/installation-files/eSim-2.5_installer.exe",
+                  "sha256": "9b67aabdde5ec15225ea89fec27bb2cf94f61ec922ac88e86395d576a90c85d5"}
+    }
+  }
+}

@@ -25,7 +25,9 @@ python3 -m esim_tool_manager install ghdl --tool-version 3.0.0+dfsg-3   # pin a 
 python3 -m esim_tool_manager update all           # upgrade installed tools
 python3 -m esim_tool_manager log -n 30            # recent actions
 ```
-On Windows run the terminal as Administrator; Chocolatey must be installed.
+On Windows the tool uses **winget** (built in to Windows 10/11), or Chocolatey if winget is missing.
+Not every tool has a winget package yet; the tool says so clearly. Tools installed to a folder that is not on PATH
+(e.g. KiCad) can be registered with `config set-path`.
 
 ## Test
 ```bash
@@ -41,7 +43,9 @@ package name per package manager). No code change needed. Prefix `cask:` for Hom
 `~/.esim_tool_manager/actions.log`
 
 ## Limitations (prototype)
-- Update checks implemented for apt, dnf, pacman, brew (not choco yet).
+- Update checks implemented for apt, dnf, pacman, brew, winget (not choco yet).
+- winget package IDs are filled in only where verified (KiCad.KiCad, ghdl.ghdl.ucrt64.mcode). Ngspice and Verilator
+  have no winget package; the tool prints the official download link instead.
 - Version pinning not possible with brew/pacman (falls back to latest, with a warning).
 - Configuration handling writes a PATH script; it does not edit eSim's own settings files yet.
 

@@ -15,7 +15,8 @@
       "pacman": "ngspice",
       "brew": "ngspice",
       "choco": "ngspice"
-    }
+    },
+    "homepage": "https://ngspice.sourceforge.io/download.html"
   },
   "kicad": {
     "description": "Schematic capture and PCB design suite",
@@ -33,8 +34,10 @@
       "dnf": "kicad",
       "pacman": "kicad",
       "brew": "cask:kicad",
-      "choco": "kicad"
-    }
+      "choco": "kicad",
+      "winget": "KiCad.KiCad"
+    },
+    "homepage": "https://www.kicad.org/download/"
   },
   "ghdl": {
     "description": "VHDL simulator (used for digital/NGHDL flows)",
@@ -50,8 +53,10 @@
       "apt": "ghdl",
       "dnf": "ghdl",
       "pacman": "ghdl",
-      "brew": "ghdl"
-    }
+      "brew": "ghdl",
+      "winget": "ghdl.ghdl.ucrt64.mcode"
+    },
+    "homepage": "https://github.com/ghdl/ghdl/releases"
   },
   "verilator": {
     "description": "Verilog/SystemVerilog simulator (used for Verilog-to-Ngspice flows)",
@@ -71,7 +76,8 @@
     },
     "depends_on": [
       "gcc"
-    ]
+    ],
+    "homepage": "https://verilator.org"
   },
   "gcc": {
     "description": "C++ compiler (needed by Verilator to build models)",
@@ -89,6 +95,7 @@
       "pacman": "gcc",
       "brew": "gcc",
       "choco": "mingw"
-    }
+    },
+    "homepage": "https://www.msys2.org/"
   }
 }

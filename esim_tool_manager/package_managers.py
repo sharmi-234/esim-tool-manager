@@ -7,6 +7,9 @@ from typing import List, Optional
 from .platform_utils import sudo_prefix
 
 
+_WINGET_FLAGS = ["--accept-package-agreements", "--accept-source-agreements"]
+
+
 def _split(spec: str):
     """'cask:kicad' -> ('kicad', True)."""
     return (spec[5:], True) if spec.startswith("cask:") else (spec, False)
@@ -31,6 +34,9 @@ def install_cmd(manager: str, spec: str, version: Optional[str] = None) -> List[
         return pre + ["pacman", "-S", "--noconfirm", pkg]
     if manager == "brew":
         return ["brew", "install", *(["--cask"] if cask else []), pkg]
+    if manager == "winget":
+        return ["winget", "install", "-e", "--id", pkg, *_WINGET_FLAGS,
+                *(["--version", version] if version else [])]
     if manager == "choco":
         return ["choco", "install", pkg, "-y", *(["--version", version] if version else [])]
     raise ValueError(f"Unsupported package manager: {manager}")
@@ -47,6 +53,8 @@ def update_cmd(manager: str, spec: str) -> List[str]:
         return pre + ["pacman", "-S", "--noconfirm", pkg]
     if manager == "brew":
         return ["brew", "upgrade", *(["--cask"] if cask else []), pkg]
+    if manager == "winget":
+        return ["winget", "upgrade", "-e", "--id", pkg, *_WINGET_FLAGS]
     if manager == "choco":
         return ["choco", "upgrade", pkg, "-y"]
     raise ValueError(f"Unsupported package manager: {manager}")
@@ -80,5 +88,9 @@ def latest_version(manager: str, spec: str) -> Optional[str]:
     if manager == "pacman":
         out = _query(["pacman", "-Si", pkg])
         m = re.search(r"Version\s*:\s*(\S+)", out or "")
+        return m.group(1) if m else None
+    if manager == "winget":
+        out = _query(["winget", "show", "-e", "--id", pkg, "--accept-source-agreements"])
+        m = re.search(r"^Version:\s*(\S+)", out or "", re.MULTILINE)
         return m.group(1) if m else None
     return None  # choco: not implemented in prototype

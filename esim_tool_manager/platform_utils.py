@@ -7,9 +7,9 @@ import shutil
 _MANAGERS = {
     "linux": ["apt", "dnf", "pacman"],
     "macos": ["brew"],
-    "windows": ["choco"],
+    "windows": ["winget", "choco"],
 }
-_BINARIES = {"apt": "apt-get", "dnf": "dnf", "pacman": "pacman", "brew": "brew", "choco": "choco"}
+_BINARIES = {"apt": "apt-get", "dnf": "dnf", "pacman": "pacman", "brew": "brew", "winget": "winget", "choco": "choco"}
 
 
 def detect_os() -> str:

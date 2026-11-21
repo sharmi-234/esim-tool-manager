@@ -56,6 +56,8 @@ class ToolManager:
         spec = tool.packages.get(self.manager)
         if not spec:
             self.out(f"  ! {tool.name}: no package defined for '{self.manager}'.")
+            if tool.homepage:
+                self.out(f"    Install it manually from: {tool.homepage}")
         return spec
 
     def _detect(self, tool: Tool) -> ToolStatus:
@@ -71,6 +73,9 @@ class ToolManager:
             self.out(f"{tool.name}: already installed ({current.version}), skipping.")
             log.info("SKIP install %s (already %s)", tool.name, current.version)
             return True
+        spec = self._spec(tool)
+        if not spec:
+            return False
         for dep in tool.depends_on:
             dep_tool = self.registry.get(dep)
             if dep_tool and not self._detect(dep_tool).meets_minimum:
@@ -78,9 +83,6 @@ class ToolManager:
                 if not self.install(dep_tool):
                     self.out(f"  ✗ cannot install {tool.name}: dependency {dep} failed.")
                     return False
-        spec = self._spec(tool)
-        if not spec:
-            return False
         if version and self.manager in ("brew", "pacman"):
             self.out(f"  ! {self.manager} cannot pin versions; installing latest instead.")
             version = None
@@ -118,6 +120,11 @@ class ToolManager:
         if rc == 0 and after.installed:
             self.out(f"  ✓ {tool.name} {action} OK (version {after.version or 'unknown'})")
             log.info("OK %s %s -> %s", action, tool.name, after.version)
+            return True
+        if rc == 0:
+            self.out(f"  ! {tool.name} {action} finished, but it is not on PATH yet. Restart the "
+                     f"terminal, or run: config set-path {tool.name} <full path to the executable>")
+            log.warning("%s %s ok but not on PATH", action, tool.name)
             return True
         self.out(f"  ✗ {tool.name} {action} failed (exit code {rc})")
         log.error("FAILED %s %s rc=%s", action, tool.name, rc)

@@ -17,6 +17,7 @@ class Tool:
     min_version: str
     packages: Dict[str, str] = field(default_factory=dict)
     depends_on: List[str] = field(default_factory=list)
+    homepage: str = ""
 
 
 def load_registry(path: Path = DEFAULT_REGISTRY) -> Dict[str, Tool]:

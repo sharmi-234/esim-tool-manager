@@ -36,7 +36,7 @@ and upgrades, cross-platform behaviour, action logging, easy extensibility.
 | `platform_utils.py` | Detects OS (Linux/macOS/Windows), picks the available package manager, decides whether `sudo` is needed. |
 | `detector.py` | Finds the executable with `shutil.which`, runs its version command, extracts the version with the regex, compares with `min_version`. |
 | `versions.py` | Parses messy versions (`1:7.0.11+dfsg-1`) into tuples and compares them. |
-| `package_managers.py` | Builds install/update/refresh commands per manager and queries the latest available version. Pure functions, easy to unit-test. |
+| `package_managers.py` | Builds install/update/refresh commands per manager (apt, dnf, pacman, brew, winget, choco) and queries the latest available version. Pure functions, easy to unit-test. |
 | `manager.py` | Orchestrates the flows below, runs commands (supports `--dry-run`), verifies results. |
 | `config.py` | Persistent user settings (custom tool paths) and generation of `esim_env.bat` / `esim_env.sh` so tools are on PATH for eSim. |
 | `logger.py` | Persistent log of every command, success, skip and failure. |

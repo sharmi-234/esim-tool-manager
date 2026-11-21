@@ -4,8 +4,8 @@ A Python CLI that installs, version-checks and updates the external tools eSim d
 (Ngspice, KiCad, GHDL, Verilator) using the system's native package manager.
 Uses **only the Python standard library**.
 
-**Requirements covered:** (1) Tool Installation + version control, (2) Update system,
-(5) CLI with tool/version listing and an action log. A basic dependency check (`doctor`) is included.
+**Requirements covered:** (1) Installation + version control, (2) Update system, (3) Configuration
+handling, (4) Dependency checker, (5) CLI with tool/version listing and an action log.
 
 ## Requirements
 - Python 3.8+
@@ -43,7 +43,7 @@ package name per package manager). No code change needed. Prefix `cask:` for Hom
 ## Limitations (prototype)
 - Update checks implemented for apt, dnf, pacman, brew (not choco yet).
 - Version pinning not possible with brew/pacman (falls back to latest, with a warning).
-- Configuration handling (Req 3) is designed in docs/DESIGN.md but not implemented.
+- Configuration handling writes a PATH script; it does not edit eSim's own settings files yet.
 
 ## Download + verify official eSim installer (uses data from esim.fossee.in/downloads)
 ```bash
@@ -52,3 +52,17 @@ python3 -m esim_tool_manager get-esim --release 2.6 --dest ~/Downloads
 python3 -m esim_tool_manager verify ~/Downloads/eSim-2.6.zip
 ```
 SHA256 checksums come from `esim_tool_manager/esim_releases.json` (copied from the official downloads page).
+
+## Configuration handling (Requirement 3)
+```bash
+python3 -m esim_tool_manager config detect              # find installed tools, save their paths
+python3 -m esim_tool_manager config set-path ngspice "C:\\Spice64\\bin\\ngspice.exe"   # custom location
+python3 -m esim_tool_manager config show                # view saved settings
+python3 -m esim_tool_manager config export-env          # creates esim_env.bat (Windows) / esim_env.sh (Linux/macOS)
+```
+Saved paths override PATH lookup. Run the generated script so eSim sees the tools.
+Settings live in `~/.esim_tool_manager/config.json`.
+
+## Dependency checker (Requirement 4)
+Tools can declare `depends_on` in `tools.json` (e.g. Verilator needs a C++ compiler `gcc`).
+`install verilator` installs missing dependencies first; `doctor` reports missing or outdated ones.

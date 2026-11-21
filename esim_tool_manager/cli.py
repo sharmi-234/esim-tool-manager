@@ -37,6 +37,14 @@ def build_parser():
     v = sub.add_parser("verify", help="verify a downloaded eSim installer against its SHA256")
     v.add_argument("file")
     v.add_argument("--release", default="2.6")
+    c = sub.add_parser("config", help="manage tool paths and environment settings")
+    csub = c.add_subparsers(dest="config_cmd", required=True)
+    csub.add_parser("show", help="show saved configuration")
+    csub.add_parser("detect", help="detect installed tools and save their paths")
+    sp = csub.add_parser("set-path", help="set a custom executable path for a tool")
+    sp.add_argument("tool")
+    sp.add_argument("path")
+    csub.add_parser("export-env", help="generate a script that adds tool folders to PATH")
     l = sub.add_parser("log", help="show recent actions")
     l.add_argument("-n", type=int, default=20)
     return p
@@ -99,6 +107,41 @@ def main(argv=None) -> int:
         ok = dl.verify(target, info["sha256"])
         print("✓ checksum OK" if ok else "✗ checksum MISMATCH, do not use this file")
         return 0 if ok else 1
+
+    if args.command == "config":
+        from pathlib import Path
+        from . import config as cfgmod
+        cfg = mgr.config
+        if args.config_cmd == "show":
+            print(f"# {cfg.path}")
+            if not cfg.tool_paths:
+                print("(no tool paths saved; run 'config detect')")
+            for name, path in cfg.tool_paths.items():
+                print(f"{name:<12}{path}")
+        elif args.config_cmd == "detect":
+            count = 0
+            for st in mgr.status_all():
+                if st.installed and st.path:
+                    cfg.set_tool_path(st.tool.name, st.path)
+                    print(f"saved {st.tool.name} -> {st.path}")
+                    count += 1
+            cfg.save()
+            print(f"{count} tool path(s) saved.")
+        elif args.config_cmd == "set-path":
+            if args.tool not in registry:
+                sys.exit(f"Unknown tool: {args.tool}. Known: {', '.join(registry)}")
+            if not Path(args.path).is_file():
+                print(f"File not found: {args.path}")
+                return 1
+            cfg.set_tool_path(args.tool, args.path)
+            cfg.save()
+            print(f"{args.tool} -> {args.path}")
+        elif args.config_cmd == "export-env":
+            target = cfgmod.write_env_script(cfg)
+            print(f"Environment script written: {target}")
+            hint = f"call {target}" if target.suffix == ".bat" else f"source {target}"
+            print(f"Activate it with: {hint}")
+        return 0
 
     if args.command == "log":
         print(f"# {LOG_FILE}")

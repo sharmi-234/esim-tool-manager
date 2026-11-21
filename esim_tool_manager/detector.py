@@ -1,4 +1,5 @@
 """Detect whether a tool is installed and which version."""
+import os
 import re
 import shutil
 import subprocess
@@ -21,11 +22,13 @@ class ToolStatus:
         return self.installed and not is_older(self.version, self.tool.min_version)
 
 
-def detect(tool: Tool) -> ToolStatus:
-    for cmd in tool.commands:
-        path = shutil.which(cmd)
-        if not path:
-            continue
+def detect(tool: Tool, custom_path: Optional[str] = None) -> ToolStatus:
+    """Find the tool. A user-configured path (custom_path) is tried first."""
+    candidates = []
+    if custom_path and os.path.isfile(custom_path):
+        candidates.append(custom_path)
+    candidates += [p for p in (shutil.which(c) for c in tool.commands) if p]
+    for path in candidates:
         version = None
         try:
             out = subprocess.run([path, *tool.version_args], capture_output=True,

@@ -38,6 +38,7 @@ and upgrades, cross-platform behaviour, action logging, easy extensibility.
 | `versions.py` | Parses messy versions (`1:7.0.11+dfsg-1`) into tuples and compares them. |
 | `package_managers.py` | Builds install/update/refresh commands per manager and queries the latest available version. Pure functions, easy to unit-test. |
 | `manager.py` | Orchestrates the flows below, runs commands (supports `--dry-run`), verifies results. |
+| `config.py` | Persistent user settings (custom tool paths) and generation of `esim_env.bat` / `esim_env.sh` so tools are on PATH for eSim. |
 | `logger.py` | Persistent log of every command, success, skip and failure. |
 | `cli.py` | Subcommands: `list`, `check`, `doctor`, `install`, `update`, `log`. |
 
@@ -65,15 +66,20 @@ exists and satisfies its minimum version; prints actionable messages; exit code 
   manager supports it (apt `pkg=ver`, dnf `pkg-ver`, choco `--version`); warning otherwise.
 - **Security:** commands are passed as argument lists (no `shell=True`), preventing injection.
 
-## 7. Planned extensions
-1. **Configuration handling:** `config.json` storing resolved tool paths; generate an `env` script/
-   registry entries so eSim finds tools; user overrides for custom install locations.
-2. **Dependency graph:** `depends_on` field in the registry (e.g. NGHDL needs GHDL + Verilator),
-   installed in topological order.
-3. **Checksums/fallback downloads** for platforms where a package is unavailable.
-4. **Tkinter/PyQt GUI** wrapping `ToolManager`, which already reports through an `out` callback.
-5. **Choco update checks**, CI matrix testing on Ubuntu/macOS/Windows.
+## 7. Configuration and dependencies (implemented)
+**Config:** `config detect` stores resolved executable paths in `~/.esim_tool_manager/config.json`;
+`config set-path` overrides a location. `detector.detect()` tries the configured path first, then PATH.
+`config export-env` writes a batch/shell script prepending those folders to PATH.
 
-## 8. Testing
+**Dependencies:** each registry entry may list `depends_on`. `install` resolves dependencies first
+(e.g. Verilator -> gcc) and aborts with a clear message if one fails; `doctor` reports missing or
+outdated dependencies. (Prototype assumes no circular dependencies.)
+
+## 8. Planned extensions
+1. **Checksums/fallback downloads** for platforms where a package is unavailable.
+2. **Tkinter/PyQt GUI** wrapping `ToolManager`, which already reports through an `out` callback.
+3. **Choco update checks**, CI matrix testing on Ubuntu/macOS/Windows.
+
+## 9. Testing
 Unit tests for version parsing/comparison and command generation (`tests/`). End-to-end checks with
 `--dry-run` and real installs on a Ubuntu VM/container.

@@ -1,34 +1,94 @@
 {
   "ngspice": {
     "description": "Open-source mixed-level circuit simulator (eSim's core engine)",
-    "commands": ["ngspice"],
-    "version_args": ["--version"],
+    "commands": [
+      "ngspice"
+    ],
+    "version_args": [
+      "--version"
+    ],
     "version_regex": "ngspice-(\\d+(?:\\.\\d+)*)",
     "min_version": "36",
-    "packages": {"apt": "ngspice", "dnf": "ngspice", "pacman": "ngspice", "brew": "ngspice", "choco": "ngspice"}
+    "packages": {
+      "apt": "ngspice",
+      "dnf": "ngspice",
+      "pacman": "ngspice",
+      "brew": "ngspice",
+      "choco": "ngspice"
+    }
   },
   "kicad": {
     "description": "Schematic capture and PCB design suite",
-    "commands": ["kicad-cli", "kicad"],
-    "version_args": ["--version"],
+    "commands": [
+      "kicad-cli",
+      "kicad"
+    ],
+    "version_args": [
+      "--version"
+    ],
     "version_regex": "(\\d+\\.\\d+(?:\\.\\d+)*)",
     "min_version": "7.0",
-    "packages": {"apt": "kicad", "dnf": "kicad", "pacman": "kicad", "brew": "cask:kicad", "choco": "kicad"}
+    "packages": {
+      "apt": "kicad",
+      "dnf": "kicad",
+      "pacman": "kicad",
+      "brew": "cask:kicad",
+      "choco": "kicad"
+    }
   },
   "ghdl": {
     "description": "VHDL simulator (used for digital/NGHDL flows)",
-    "commands": ["ghdl"],
-    "version_args": ["--version"],
+    "commands": [
+      "ghdl"
+    ],
+    "version_args": [
+      "--version"
+    ],
     "version_regex": "GHDL (\\d+(?:\\.\\d+)*)",
     "min_version": "2.0",
-    "packages": {"apt": "ghdl", "dnf": "ghdl", "pacman": "ghdl", "brew": "ghdl"}
+    "packages": {
+      "apt": "ghdl",
+      "dnf": "ghdl",
+      "pacman": "ghdl",
+      "brew": "ghdl"
+    }
   },
   "verilator": {
     "description": "Verilog/SystemVerilog simulator (used for Verilog-to-Ngspice flows)",
-    "commands": ["verilator"],
-    "version_args": ["--version"],
+    "commands": [
+      "verilator"
+    ],
+    "version_args": [
+      "--version"
+    ],
     "version_regex": "Verilator (\\d+(?:\\.\\d+)*)",
     "min_version": "4.2",
-    "packages": {"apt": "verilator", "dnf": "verilator", "pacman": "verilator", "brew": "verilator"}
+    "packages": {
+      "apt": "verilator",
+      "dnf": "verilator",
+      "pacman": "verilator",
+      "brew": "verilator"
+    },
+    "depends_on": [
+      "gcc"
+    ]
+  },
+  "gcc": {
+    "description": "C++ compiler (needed by Verilator to build models)",
+    "commands": [
+      "g++"
+    ],
+    "version_args": [
+      "--version"
+    ],
+    "version_regex": "(\\d+\\.\\d+(?:\\.\\d+)*)",
+    "min_version": "7.0",
+    "packages": {
+      "apt": "g++",
+      "dnf": "gcc-c++",
+      "pacman": "gcc",
+      "brew": "gcc",
+      "choco": "mingw"
+    }
   }
 }

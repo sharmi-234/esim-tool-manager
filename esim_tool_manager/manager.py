@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Callable, List, Optional
 
 from . import package_managers as pm
+from .config import Config
 from .detector import ToolStatus, detect
 from .logger import get_logger
 from .platform_utils import detect_os, detect_package_manager
@@ -30,6 +31,7 @@ class ToolManager:
         self.dry_run = dry_run
         self.out = out
         self.manager = detect_package_manager()
+        self.config = Config.load()
 
     # ---- helpers -----------------------------------------------------
     def _run(self, cmd: List[str]) -> int:
@@ -56,16 +58,26 @@ class ToolManager:
             self.out(f"  ! {tool.name}: no package defined for '{self.manager}'.")
         return spec
 
+    def _detect(self, tool: Tool) -> ToolStatus:
+        return detect(tool, self.config.tool_path(tool.name))
+
     # ---- operations --------------------------------------------------
     def status_all(self) -> List[ToolStatus]:
-        return [detect(t) for t in self.registry.values()]
+        return [self._detect(t) for t in self.registry.values()]
 
     def install(self, tool: Tool, version: Optional[str] = None) -> bool:
-        current = detect(tool)
+        current = self._detect(tool)
         if current.meets_minimum and not version:
             self.out(f"{tool.name}: already installed ({current.version}), skipping.")
             log.info("SKIP install %s (already %s)", tool.name, current.version)
             return True
+        for dep in tool.depends_on:
+            dep_tool = self.registry.get(dep)
+            if dep_tool and not self._detect(dep_tool).meets_minimum:
+                self.out(f"{tool.name} needs {dep}; installing it first.")
+                if not self.install(dep_tool):
+                    self.out(f"  ✗ cannot install {tool.name}: dependency {dep} failed.")
+                    return False
         spec = self._spec(tool)
         if not spec:
             return False
@@ -88,7 +100,7 @@ class ToolManager:
         return infos
 
     def update(self, tool: Tool) -> bool:
-        st = detect(tool)
+        st = self._detect(tool)
         if not st.installed:
             self.out(f"{tool.name}: not installed, use 'install' first.")
             return False
@@ -102,7 +114,7 @@ class ToolManager:
     def _verify(self, tool: Tool, rc: int, action: str) -> bool:
         if self.dry_run:
             return True
-        after = detect(tool)
+        after = self._detect(tool)
         if rc == 0 and after.installed:
             self.out(f"  ✓ {tool.name} {action} OK (version {after.version or 'unknown'})")
             log.info("OK %s %s -> %s", action, tool.name, after.version)
@@ -127,6 +139,11 @@ class ToolManager:
             elif not st.meets_minimum:
                 problems.append(f"{st.tool.name} {st.version} is older than required "
                                 f"{st.tool.min_version}.")
+        for st in self.status_all():
+            for dep in st.tool.depends_on:
+                dep_tool = self.registry.get(dep)
+                if dep_tool and st.installed and not self._detect(dep_tool).meets_minimum:
+                    problems.append(f"{st.tool.name} requires {dep}, which is missing or too old.")
         for p in problems:
             self.out(f"  ✗ {p}")
         if not problems:

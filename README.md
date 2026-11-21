@@ -9,7 +9,7 @@ handling, (4) Dependency checker, (5) CLI with tool/version listing and an actio
 
 ## Requirements
 - Python 3.8+
-- Linux (apt / dnf / pacman), macOS (Homebrew) or Windows (Chocolatey)
+- Linux (apt / dnf / pacman), macOS (Homebrew) or Windows (winget, or Chocolatey as fallback)
 - `pip install pytest` only if you want to run the tests
 
 ## Run
@@ -41,6 +41,15 @@ package name per package manager). No code change needed. Prefix `cask:` for Hom
 
 ## Log file
 `~/.esim_tool_manager/actions.log`
+
+## Tested on
+| Environment | What was verified |
+|---|---|
+| Ubuntu 24.04 (GitHub Codespaces, Python 3.14) | Real run: `doctor` (apt detected), `install ngspice` (installed Ngspice 42 and verified the version), `list`, `update ngspice`, `check` |
+| Windows 11 (Python 3.12) | `doctor` (winget detected), `list`, `--dry-run install` (winget commands generated, manual-install hint shown when no package exists), `config`, all 18 unit tests pass |
+
+Not yet tested: a real install on Windows through winget, macOS (Homebrew), dnf and pacman
+(their command builders are unit-tested only).
 
 ## Limitations (prototype)
 - Update checks implemented for apt, dnf, pacman, brew, winget (not choco yet).

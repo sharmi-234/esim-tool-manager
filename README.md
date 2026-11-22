@@ -44,7 +44,8 @@ Add an entry in `esim_tool_manager/tools.json` (command, version regex, minimum 
 package name per package manager). No code change needed. Prefix `cask:` for Homebrew casks.
 
 ## Log file
-`~/.esim_tool_manager/actions.log`
+`~/.esim_tool_manager/actions.log` (config is stored next to it). Set the `ESIM_TOOL_MANAGER_HOME`
+environment variable to use another folder; the unit tests do this so they never touch your real log.
 
 ## Tested on
 | Environment | What was verified |

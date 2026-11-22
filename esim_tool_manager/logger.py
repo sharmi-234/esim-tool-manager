@@ -1,8 +1,10 @@
 """Persistent action log (installs, updates, errors)."""
 import logging
+import os
 from pathlib import Path
 
-LOG_DIR = Path.home() / ".esim_tool_manager"
+# Data folder (log + config). Override with the ESIM_TOOL_MANAGER_HOME environment variable.
+LOG_DIR = Path(os.environ.get("ESIM_TOOL_MANAGER_HOME", Path.home() / ".esim_tool_manager"))
 LOG_FILE = LOG_DIR / "actions.log"
 
 

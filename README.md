@@ -8,7 +8,8 @@ Uses **only the Python standard library**.
 handling, (4) Dependency checker, (5) CLI with tool/version listing and an action log.
 
 **Extras:** Windows (winget) and Linux (apt/dnf/pacman) support, Python-library management (pip), `uninstall`,
-`--dry-run`, `list --json`, and download + SHA256 verification of official eSim installers.
+`--dry-run`, `list --json`, install profiles, a Markdown/HTML status `report`, and download + SHA256
+verification of official eSim installers.
 
 ## Requirements
 - Python 3.8+
@@ -96,3 +97,15 @@ python3 -m esim_tool_manager uninstall ngspice          # uninstall a tool (name
 python3 -m esim_tool_manager list --json                # machine-readable status
 ```
 `doctor` now also reports missing Python libraries. Add libraries in `esim_tool_manager/libraries.json`.
+
+## Profiles and status report
+```bash
+python3 -m esim_tool_manager profiles                         # esim-core, minimal, digital
+python3 -m esim_tool_manager install --profile esim-core      # install a whole set with one command
+python3 -m esim_tool_manager update --profile esim-core
+python3 -m esim_tool_manager report                           # Markdown report on screen
+python3 -m esim_tool_manager report --format html --output report.html
+python3 -m esim_tool_manager report --no-updates              # faster: skips update lookups
+```
+Profiles live in `esim_tool_manager/profiles.json`. The report lists tools, versions, available updates,
+Python libraries, problems and recent log lines, ready to attach to a bug report.

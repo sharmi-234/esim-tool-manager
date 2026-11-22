@@ -18,6 +18,18 @@ def _select(registry, names):
     return [registry[n] for n in names]
 
 
+def _tools_for(registry, args):
+    """Tools chosen by --profile (if given) or by name."""
+    profile = getattr(args, "profile", None)
+    if profile:
+        from .profiles import load_profiles, profile_tools
+        profiles = load_profiles()
+        if profile not in profiles:
+            sys.exit(f"Unknown profile: {profile}. Known: {', '.join(profiles)}")
+        return profile_tools(profile, registry, profiles)
+    return _select(registry, args.tools)
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="esim-tool-manager",
                                 description="Automated tool manager for eSim dependencies.")
@@ -30,17 +42,24 @@ def build_parser():
     sub.add_parser("doctor", help="verify environment and dependencies")
     i = sub.add_parser("install", help="install tools")
     i.add_argument("tools", nargs="*", help="tool names or 'all'")
-    i.add_argument("--tool-version", help="pin a specific version (apt/dnf/choco)")
+    i.add_argument("--tool-version", help="pin a specific version (apt/dnf/winget/choco)")
+    i.add_argument("--profile", help="install a named set of tools (see 'profiles')")
     un = sub.add_parser("uninstall", help="uninstall tools (names required)")
     un.add_argument("tools", nargs="+")
     u = sub.add_parser("update", help="update installed tools")
     u.add_argument("tools", nargs="*", help="tool names or 'all'")
+    u.add_argument("--profile", help="update a named set of tools (see 'profiles')")
     g = sub.add_parser("get-esim", help="download an official eSim installer and verify SHA256")
     g.add_argument("--release", default="2.6")
     g.add_argument("--dest", default=".", help="download directory")
     v = sub.add_parser("verify", help="verify a downloaded eSim installer against its SHA256")
     v.add_argument("file")
     v.add_argument("--release", default="2.6")
+    sub.add_parser("profiles", help="list the available tool profiles")
+    rp = sub.add_parser("report", help="generate a status report (Markdown or HTML)")
+    rp.add_argument("--format", choices=["md", "html"], default="md")
+    rp.add_argument("--output", help="write the report to this file instead of printing it")
+    rp.add_argument("--no-updates", action="store_true", help="skip the (slower) update lookups")
     lb = sub.add_parser("libs", help="manage Python libraries used by eSim (pip)")
     lsub = lb.add_subparsers(dest="libs_cmd", required=True)
     lsub.add_parser("list", help="show Python libraries and versions")
@@ -96,12 +115,12 @@ def main(argv=None) -> int:
         return 1 if mgr.doctor() else 0
 
     if args.command == "install":
-        tools = _select(registry, args.tools)
+        tools = _tools_for(registry, args)
         ok = all([mgr.install(t, args.tool_version) for t in tools])
         return 0 if ok else 1
 
     if args.command == "update":
-        tools = _select(registry, args.tools)
+        tools = _tools_for(registry, args)
         ok = all([mgr.update(t) for t in tools])
         return 0 if ok else 1
 
@@ -129,8 +148,26 @@ def main(argv=None) -> int:
         print("✓ checksum OK" if ok else "✗ checksum MISMATCH, do not use this file")
         return 0 if ok else 1
 
+    if args.command == "profiles":
+        from .profiles import load_profiles
+        for name, spec in load_profiles().items():
+            print(f"{name:<12}{', '.join(spec['tools']):<40}{spec['description']}")
+        return 0
+
+    if args.command == "report":
+        from pathlib import Path
+        from . import report as rp_mod
+        data = rp_mod.build_report_data(mgr, include_updates=not args.no_updates)
+        text = rp_mod.render_html(data) if args.format == "html" else rp_mod.render_markdown(data)
+        if args.output:
+            Path(args.output).write_text(text, encoding="utf-8")
+            print(f"Report written: {args.output}")
+        else:
+            print(text)
+        return 0
+
     if args.command == "uninstall":
-        tools = _select(registry, args.tools)
+        tools = _tools_for(registry, args)
         return 0 if all([mgr.uninstall(t) for t in tools]) else 1
 
     if args.command == "libs":

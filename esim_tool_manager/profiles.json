@@ -1,0 +1,14 @@
+{
+  "esim-core": {
+    "description": "Everything eSim needs: simulator, PCB suite and digital-simulation tools",
+    "tools": ["ngspice", "kicad", "ghdl", "verilator"]
+  },
+  "minimal": {
+    "description": "Analog simulation only",
+    "tools": ["ngspice"]
+  },
+  "digital": {
+    "description": "Digital / HDL flows (NGHDL, Verilog)",
+    "tools": ["ghdl", "verilator"]
+  }
+}

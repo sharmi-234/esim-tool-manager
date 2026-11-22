@@ -1,0 +1,4 @@
+{
+  "makerchip-app": {"description": "Makerchip app (TL-Verilog IDE bridge) installed by the eSim installer"},
+  "sandpiper-saas": {"description": "SandPiper SaaS client used by eSim's Makerchip flow"}
+}

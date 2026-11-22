@@ -7,6 +7,9 @@ Uses **only the Python standard library**.
 **Requirements covered:** (1) Installation + version control, (2) Update system, (3) Configuration
 handling, (4) Dependency checker, (5) CLI with tool/version listing and an action log.
 
+**Extras:** Windows (winget) and Linux (apt/dnf/pacman) support, Python-library management (pip), `uninstall`,
+`--dry-run`, `list --json`, and download + SHA256 verification of official eSim installers.
+
 ## Requirements
 - Python 3.8+
 - Linux (apt / dnf / pacman), macOS (Homebrew) or Windows (winget, or Chocolatey as fallback)
@@ -79,3 +82,17 @@ Settings live in `~/.esim_tool_manager/config.json`.
 ## Dependency checker (Requirement 4)
 Tools can declare `depends_on` in `tools.json` (e.g. Verilator needs a C++ compiler `gcc`).
 `install verilator` installs missing dependencies first; `doctor` reports missing or outdated ones.
+
+## Python libraries (pip) and extra commands
+The eSim installer also pip-installs `makerchip-app` and `sandpiper-saas`, so the manager handles them too
+(it calls `python -m pip`, which also works where `pip.exe` is blocked by policy).
+```bash
+python3 -m esim_tool_manager libs list                  # installed Python libraries and versions
+python3 -m esim_tool_manager libs check                 # compare with the latest version on PyPI
+python3 -m esim_tool_manager libs install               # install all (or name one: libs install sandpiper-saas)
+python3 -m esim_tool_manager libs update
+python3 -m esim_tool_manager libs uninstall sandpiper-saas
+python3 -m esim_tool_manager uninstall ngspice          # uninstall a tool (name required, safe by design)
+python3 -m esim_tool_manager list --json                # machine-readable status
+```
+`doctor` now also reports missing Python libraries. Add libraries in `esim_tool_manager/libraries.json`.

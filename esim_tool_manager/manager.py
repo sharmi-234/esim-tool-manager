@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Callable, List, Optional
 
 from . import package_managers as pm
+from . import pylibs
 from .config import Config
 from .detector import ToolStatus, detect
 from .logger import get_logger
@@ -93,6 +94,25 @@ class ToolManager:
         rc = self._run(pm.install_cmd(self.manager, spec, version))
         return self._verify(tool, rc, "install")
 
+    def uninstall(self, tool: Tool) -> bool:
+        if not self._detect(tool).installed:
+            self.out(f"{tool.name}: not installed, nothing to do.")
+            return True
+        spec = self._spec(tool)
+        if not spec:
+            return False
+        self.out(f"Uninstalling {tool.name} ...")
+        rc = self._run(pm.uninstall_cmd(self.manager, spec))
+        if self.dry_run:
+            return True
+        if rc == 0:
+            self.out(f"  ✓ {tool.name} uninstalled")
+            log.info("OK uninstall %s", tool.name)
+            return True
+        self.out(f"  ✗ {tool.name} uninstall failed (exit code {rc})")
+        log.error("FAILED uninstall %s rc=%s", tool.name, rc)
+        return False
+
     def check_updates(self) -> List[UpdateInfo]:
         infos = []
         for st in self.status_all():
@@ -151,6 +171,10 @@ class ToolManager:
                 dep_tool = self.registry.get(dep)
                 if dep_tool and st.installed and not self._detect(dep_tool).meets_minimum:
                     problems.append(f"{st.tool.name} requires {dep}, which is missing or too old.")
+        for lib, version in pylibs.LibraryManager(pylibs.load_libraries()).status():
+            if version is None:
+                problems.append(f"python library {lib.name} is missing "
+                                f"(run: libs install {lib.name})")
         for p in problems:
             self.out(f"  ✗ {p}")
         if not problems:

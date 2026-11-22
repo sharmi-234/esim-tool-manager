@@ -1,5 +1,6 @@
 """Command-line interface: python -m esim_tool_manager <command>."""
 import argparse
+import json
 import sys
 
 from . import __version__
@@ -23,12 +24,15 @@ def build_parser():
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--dry-run", action="store_true", help="show commands without running them")
     sub = p.add_subparsers(dest="command", required=True)
-    sub.add_parser("list", help="show installed tools and versions")
+    ls = sub.add_parser("list", help="show installed tools and versions")
+    ls.add_argument("--json", action="store_true", help="machine-readable output")
     sub.add_parser("check", help="check for available updates")
     sub.add_parser("doctor", help="verify environment and dependencies")
     i = sub.add_parser("install", help="install tools")
     i.add_argument("tools", nargs="*", help="tool names or 'all'")
     i.add_argument("--tool-version", help="pin a specific version (apt/dnf/choco)")
+    un = sub.add_parser("uninstall", help="uninstall tools (names required)")
+    un.add_argument("tools", nargs="+")
     u = sub.add_parser("update", help="update installed tools")
     u.add_argument("tools", nargs="*", help="tool names or 'all'")
     g = sub.add_parser("get-esim", help="download an official eSim installer and verify SHA256")
@@ -37,6 +41,15 @@ def build_parser():
     v = sub.add_parser("verify", help="verify a downloaded eSim installer against its SHA256")
     v.add_argument("file")
     v.add_argument("--release", default="2.6")
+    lb = sub.add_parser("libs", help="manage Python libraries used by eSim (pip)")
+    lsub = lb.add_subparsers(dest="libs_cmd", required=True)
+    lsub.add_parser("list", help="show Python libraries and versions")
+    lsub.add_parser("check", help="check Python libraries for updates")
+    for action in ("install", "update"):
+        sp_ = lsub.add_parser(action, help=f"{action} Python libraries")
+        sp_.add_argument("names", nargs="*")
+    ul = lsub.add_parser("uninstall", help="uninstall Python libraries (names required)")
+    ul.add_argument("names", nargs="+")
     c = sub.add_parser("config", help="manage tool paths and environment settings")
     csub = c.add_subparsers(dest="config_cmd", required=True)
     csub.add_parser("show", help="show saved configuration")
@@ -54,6 +67,14 @@ def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     registry = load_registry()
     mgr = ToolManager(registry, dry_run=args.dry_run)
+
+    if args.command == "list" and args.json:
+        print(json.dumps([{"name": st.tool.name, "installed": st.installed,
+                           "version": st.version, "path": st.path,
+                           "min_version": st.tool.min_version,
+                           "meets_minimum": st.meets_minimum}
+                          for st in mgr.status_all()], indent=2))
+        return 0
 
     if args.command == "list":
         print(f"{'TOOL':<12}{'STATUS':<16}{'VERSION':<12}{'MIN':<8}PATH")
@@ -107,6 +128,38 @@ def main(argv=None) -> int:
         ok = dl.verify(target, info["sha256"])
         print("✓ checksum OK" if ok else "✗ checksum MISMATCH, do not use this file")
         return 0 if ok else 1
+
+    if args.command == "uninstall":
+        tools = _select(registry, args.tools)
+        return 0 if all([mgr.uninstall(t) for t in tools]) else 1
+
+    if args.command == "libs":
+        from . import pylibs
+        libs = pylibs.load_libraries()
+        lm = pylibs.LibraryManager(libs, dry_run=args.dry_run)
+        if args.libs_cmd == "list":
+            print(f"{'LIBRARY':<18}{'STATUS':<16}VERSION")
+            for lib, ver in lm.status():
+                print(f"{lib.name:<18}{('OK' if ver else 'not installed'):<16}{ver or '-'}")
+            return 0
+        if args.libs_cmd == "check":
+            from .versions import is_older
+            print(f"{'LIBRARY':<18}{'INSTALLED':<12}{'LATEST':<12}UPDATE?")
+            for lib, ver in lm.status():
+                latest = pylibs.latest_version(lib.name)
+                if not ver:
+                    flag = "not installed"
+                elif is_older(ver, latest):
+                    flag = "yes"
+                else:
+                    flag = "unknown" if not latest else "no"
+                print(f"{lib.name:<18}{(ver or '-'):<12}{(latest or '?'):<12}{flag}")
+            return 0
+        names = args.names or list(libs)
+        unknown = [n for n in names if n not in libs]
+        if unknown:
+            sys.exit(f"Unknown librar(ies): {', '.join(unknown)}. Known: {', '.join(libs)}")
+        return 0 if all([lm.act(libs[n], args.libs_cmd) for n in names]) else 1
 
     if args.command == "config":
         from pathlib import Path

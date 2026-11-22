@@ -39,6 +39,7 @@ and upgrades, cross-platform behaviour, action logging, easy extensibility.
 | `package_managers.py` | Builds install/update/refresh commands per manager (apt, dnf, pacman, brew, winget, choco) and queries the latest available version. Pure functions, easy to unit-test. |
 | `manager.py` | Orchestrates the flows below, runs commands (supports `--dry-run`), verifies results. |
 | `config.py` | Persistent user settings (custom tool paths) and generation of `esim_env.bat` / `esim_env.sh` so tools are on PATH for eSim. |
+| `pylibs.py` / `libraries.json` | Python-library management through `python -m pip`: installed version via `importlib.metadata`, latest via `pip index versions`, install/update/uninstall. Library list mirrors the pip packages the eSim installer script installs. |
 | `logger.py` | Persistent log of every command, success, skip and failure. |
 | `cli.py` | Subcommands: `list`, `check`, `doctor`, `install`, `update`, `log`. |
 

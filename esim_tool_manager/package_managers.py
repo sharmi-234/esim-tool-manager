@@ -60,6 +60,24 @@ def update_cmd(manager: str, spec: str) -> List[str]:
     raise ValueError(f"Unsupported package manager: {manager}")
 
 
+def uninstall_cmd(manager: str, spec: str) -> List[str]:
+    pkg, cask = _split(spec)
+    pre = sudo_prefix(manager)
+    if manager == "apt":
+        return pre + ["apt-get", "remove", "-y", pkg]
+    if manager == "dnf":
+        return pre + ["dnf", "remove", "-y", pkg]
+    if manager == "pacman":
+        return pre + ["pacman", "-R", "--noconfirm", pkg]
+    if manager == "brew":
+        return ["brew", "uninstall", *(["--cask"] if cask else []), pkg]
+    if manager == "winget":
+        return ["winget", "uninstall", "-e", "--id", pkg]
+    if manager == "choco":
+        return ["choco", "uninstall", pkg, "-y"]
+    raise ValueError(f"Unsupported package manager: {manager}")
+
+
 def refresh_cmd(manager: str) -> Optional[List[str]]:
     """Refresh package index (only apt needs it before installs)."""
     return sudo_prefix(manager) + ["apt-get", "update"] if manager == "apt" else None
